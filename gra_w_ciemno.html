@@ -248,30 +248,23 @@ function suggestedPoints(total,max,target){
 }
 function validPoints(value,max){return Number.isInteger(value)&&value>=0&&value<=max;}
 function formatPoints(value){return Number(value).toLocaleString('pl-PL',{maximumFractionDigits:2,useGrouping:false});}
-function pointRulesText(max,target){if(max>0&&target>0)return `Za ${money(target)} lub więcej otrzymasz ${formatPoints(max)} pkt. Punkty są całkowite. Kwoty progowe wyznaczamy proporcjonalnie i zaokrąglamy w dół do pełnych złotych. Za 0 zł otrzymasz 0 pkt. Dokładne progi znajdziesz w tabeli poniżej.`;if(max===0)return 'W tej grze nie przyznaje się punktów.';if(max===1)return 'Poniżej '+money(POINT_THRESHOLD)+': 0 pkt; od '+money(POINT_THRESHOLD)+': 1 pkt.';return 'Poniżej '+money(POINT_THRESHOLD)+': 0 pkt; od '+money(POINT_THRESHOLD)+' do '+money(MAX_POINT_THRESHOLD-1)+': 1 pkt; od '+money(MAX_POINT_THRESHOLD)+': '+max+' pkt.';}
+function pointRulesText(max,target){
+ if(max===0)return 'W tej grze nie przyznaje się punktów.';
+ const threshold=target>0?target:max===1?POINT_THRESHOLD:MAX_POINT_THRESHOLD;
+ return `Maksymalna liczba punktów: ${formatPoints(max)} pkt za wygraną od ${money(threshold)}.`;
+}
 function renderStudentRules(s){
  const rules=s.gameRules;const box=$('studentRules'),target=$('studentRulesText');box.hidden=!rules;if(!rules)return;
  target.replaceChildren();const ul=document.createElement('ul');
- const lines=[`Wybierz ${s.limit} z ${s.count} kopert. Za poprawne rozwiązanie zadania otrzymujesz kopertę; za błędne możesz ją stracić. Każda wybrana koperta to jedna runda.`,
- `Możliwe kwoty w kopercie: od ${money(rules.minCash)} do ${money(rules.maxCash)}.`,
- ...(Number.isInteger(rules.positivePercentCount)&&Number.isInteger(rules.negativePercentCount)?[rules.positivePercentCount||rules.negativePercentCount?`Koperty procentowe w puli: ${rules.positivePercentCount} dodatnich i ${rules.negativePercentCount} ujemnych.`:'W tej grze nie ma kopert procentowych.',...(rules.positivePercentCount?['Dodatnie efekty: +50% (zwiększenie sumy o połowę), +100% (podwojenie sumy).']:[]),...(rules.negativePercentCount?['Ujemne efekty: −50% (zmniejszenie sumy o połowę), −100% (wyzerowanie sumy).']:[])]:[rules.percentCount?`Liczba kopert procentowych w puli: ${rules.percentCount}. Możliwe efekty: +50%, +100%, −50%, −100%.`:'W tej grze nie ma kopert procentowych.']),
- 'Po rundach możesz negocjować wymianę kopert lub gotówkę. Gotówka z negocjacji nie podlega działaniu procentów; wygrana nie może być ujemna.',
- pointRulesText(rules.maxPoints,rules.pointsTarget), ...(rules.maxPoints>0?['Punkty są przyznawane na podstawie końcowej wygranej; nauczyciel może je skorygować.']:[]),
+ const lines=[`Wybierz ${s.limit} z ${s.count} kopert. Za poprawne rozwiązanie zadania otrzymujesz kopertę; za błędne możesz ją stracić.`,
+ `Możliwe kwoty w kopertach: od ${money(rules.minCash)} do ${money(rules.maxCash)}.`,
+ ...(Number.isInteger(rules.positivePercentCount)&&Number.isInteger(rules.negativePercentCount)?[rules.positivePercentCount||rules.negativePercentCount?`Koperty procentowe: dodatnie – ${rules.positivePercentCount}, ujemne – ${rules.negativePercentCount}.`:'W tej grze nie ma kopert procentowych.']:[rules.percentCount?`Liczba kopert procentowych w puli: ${rules.percentCount}.`:'W tej grze nie ma kopert procentowych.']),
+ 'Po rundach możesz negocjować wymianę kopert lub gotówkę.',
+ 'Gotówka zdobyta podczas negocjacji jest gwarantowana (o ile jej nie wydasz).',
+ 'Jeżeli po podliczeniu kopert ich łączna wartość jest ujemna, przyjmujemy 0 zł.',
+ pointRulesText(rules.maxPoints,rules.pointsTarget),
  ...(rules.taskMode==='printed'?['Rozwiązuj zadanie o wskazanym numerze na otrzymanym wydruku. Nauczyciel sprawdzi rozwiązanie.']:[])];
  for(const line of lines){const li=document.createElement('li');li.textContent=line;ul.append(li)}target.append(ul);
- if(rules.maxPoints>0&&rules.pointsTarget>0){
-  const wrap=document.createElement('div');wrap.className='points-table-wrap';
-  const table=document.createElement('table');table.className='points-table';
-  const caption=document.createElement('caption');caption.textContent='Progi punktowe w tej grze';table.append(caption);
-  const head=document.createElement('thead'),header=document.createElement('tr');
-  for(const label of ['Końcowa wygrana','Punkty']){const th=document.createElement('th');th.scope='col';th.textContent=label;header.append(th)}head.append(header);table.append(head);
-  const body=document.createElement('tbody');
-  for(const band of pointBands(rules.maxPoints,rules.pointsTarget)){
-   const tr=document.createElement('tr'),amount=document.createElement('td'),points=document.createElement('td');
-   amount.textContent=band.to===null?'Od '+money(band.from):band.from===band.to?money(band.from):band.from.toLocaleString('pl-PL')+'–'+money(band.to);
-   points.textContent=String(band.points);tr.append(amount,points);body.append(tr);
-  }table.append(body);wrap.append(table);target.append(wrap);
- }
 }
 function renderTeacherEnvelopeVisibility(s){const details=$('teacherEnvelopeDetails');const joined=!!s.playerUid;$('waitingForStudent').hidden=joined;if(!joined){details.hidden=true;details.open=false;$('teacherEnvs').replaceChildren();return;}const first=details.hidden;details.hidden=false;if(first)details.open=true;renderEnvs('teacherEnvs',false);}
 function resetTeacherEnvelopeVisibility(){$('teacherEnvelopeDetails').hidden=true;$('teacherEnvelopeDetails').open=false;$('waitingForStudent').hidden=false;$('teacherEnvs').replaceChildren();}
