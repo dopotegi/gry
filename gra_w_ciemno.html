@@ -263,6 +263,7 @@ function renderStudentRules(s){
  'Gotówka zdobyta podczas negocjacji jest gwarantowana (o ile jej nie wydasz).',
  'Jeżeli po podliczeniu kopert ich łączna wartość jest ujemna, przyjmujemy 0 zł.',
  pointRulesText(rules.maxPoints,rules.pointsTarget),
+ ...(rules.maxPoints>0&&rules.pointsTarget>0?[`Za każde około ${money(Math.floor(rules.pointsTarget/rules.maxPoints))} wygranej zdobywasz 1 punkt.`]:[]),
  ...(rules.taskMode==='printed'?['Rozwiązuj zadanie o wskazanym numerze na otrzymanym wydruku. Nauczyciel sprawdzi rozwiązanie.']:[])];
  for(const line of lines){const li=document.createElement('li');li.textContent=line;ul.append(li)}target.append(ul);
 }
