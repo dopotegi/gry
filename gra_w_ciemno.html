@@ -251,14 +251,14 @@ function formatPoints(value){return Number(value).toLocaleString('pl-PL',{maximu
 function pointRulesText(max,target){
  if(max===0)return 'W tej grze nie przyznaje się punktów.';
  const threshold=target>0?target:max===1?POINT_THRESHOLD:MAX_POINT_THRESHOLD;
- return `Maksymalna liczba punktów: ${formatPoints(max)} pkt za wygraną od ${money(threshold)}.`;
+ return `Maksymalna liczba punktów: ${formatPoints(max)} pkt przy wygranej wyższej lub równej ${money(threshold)}.`;
 }
 function renderStudentRules(s){
  const rules=s.gameRules;const box=$('studentRules'),target=$('studentRulesText');box.hidden=!rules;if(!rules)return;
  target.replaceChildren();const ul=document.createElement('ul');
  const lines=[`Wybierz ${s.limit} z ${s.count} kopert. Za poprawne rozwiązanie zadania otrzymujesz kopertę; za błędne możesz ją stracić.`,
  `Możliwe kwoty w kopertach: od ${money(rules.minCash)} do ${money(rules.maxCash)}.`,
- ...(Number.isInteger(rules.positivePercentCount)&&Number.isInteger(rules.negativePercentCount)?[rules.positivePercentCount||rules.negativePercentCount?`Koperty procentowe: dodatnie – ${rules.positivePercentCount}, ujemne – ${rules.negativePercentCount}.`:'W tej grze nie ma kopert procentowych.']:[rules.percentCount?`Liczba kopert procentowych w puli: ${rules.percentCount}.`:'W tej grze nie ma kopert procentowych.']),
+ ...(Number.isInteger(rules.positivePercentCount)&&Number.isInteger(rules.negativePercentCount)?[rules.positivePercentCount||rules.negativePercentCount?`Koperty procentowe: dodatnie – ${rules.positivePercentCount} (50%, 100%), ujemne – ${rules.negativePercentCount},  (-50%, -100%).`:'W tej grze nie ma kopert procentowych.']:[rules.percentCount?`Liczba kopert procentowych w puli: ${rules.percentCount}.`:'W tej grze nie ma kopert procentowych.']),
  'Po rundach możesz negocjować wymianę kopert lub gotówkę.',
  'Gotówka zdobyta podczas negocjacji jest gwarantowana (o ile jej nie wydasz).',
  'Jeżeli po podliczeniu kopert ich łączna wartość jest ujemna, przyjmujemy 0 zł.',
