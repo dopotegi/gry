@@ -258,7 +258,7 @@ function renderStudentRules(s){
  target.replaceChildren();const ul=document.createElement('ul');
  const lines=[`Wybierz ${s.limit} z ${s.count} kopert. Za poprawne rozwiązanie zadania otrzymujesz kopertę; za błędne możesz ją stracić.`,
  `Możliwe kwoty w kopertach: od ${money(rules.minCash)} do ${money(rules.maxCash)}.`,
- ...(Number.isInteger(rules.positivePercentCount)&&Number.isInteger(rules.negativePercentCount)?[rules.positivePercentCount||rules.negativePercentCount?`Koperty procentowe: dodatnie – ${rules.positivePercentCount} (50%, 100%), ujemne – ${rules.negativePercentCount},  (-50%, -100%).`:'W tej grze nie ma kopert procentowych.']:[rules.percentCount?`Liczba kopert procentowych w puli: ${rules.percentCount}.`:'W tej grze nie ma kopert procentowych.']),
+ `Koperty procentowe (±50%, ±100%): dodatnie – ${rules.positivePercentCount}, ujemne – ${rules.negativePercentCount}.`
  'Po rundach możesz negocjować wymianę kopert lub gotówkę.',
  'Gotówka zdobyta podczas negocjacji jest gwarantowana (o ile jej nie wydasz).',
  'Jeżeli po podliczeniu kopert ich łączna wartość jest ujemna, przyjmujemy 0 zł.',
